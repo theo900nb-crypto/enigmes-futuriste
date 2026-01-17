@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Le Premier Jeu d'Énigmes Immersif</title>
+</head>
+
+<body id="body" style="
+margin:0;
+font-family:Arial, sans-serif;
+color:white;
+height:100vh;
+transition:background 1s;
+background:radial-gradient(circle,#1b1f3b,#050510);
+">
+
+<div id="timer" style="position:fixed;top:20px;right:30px;font-size:22px;">⏱️ 0s</div>
+
+<!-- PAGE PSEUDO -->
+<div id="page-pseudo" style="display:flex;flex-direction:column;justify-content:center;align-items:center;height:100vh;text-align:center;">
+<h1 style="font-size:50px;">🧩 Jeu d'Énigmes Immersif</h1>
+<p style="font-size:24px;">Veuillez saisir un pseudo</p>
+<input id="pseudo" style="font-size:22px;padding:10px;text-align:center;">
+<br><br>
+<button onclick="validerPseudo()" style="font-size:22px;padding:12px 40px;">Valider</button>
+</div>
+
+<!-- PRÉSENTATION -->
+<div id="page-presentation" style="display:none;text-align:center;padding:80px;">
+<h1>Bienvenue <span id="pseudo-affiche"></span></h1>
+<p style="font-size:20px;max-width:900px;margin:auto;">
+15 énigmes.<br>
+Une difficulté croissante.<br>
+Un chronomètre.<br><br>
+Chaque erreur te ralentit.<br>
+Chaque réussite te rapproche de la récompense finale.<br><br>
+Bonne chance.
+</p>
+<br><br>
+<button onclick="commencerJeu()" style="font-size:26px;padding:15px 45px;">🚀 Commencer</button>
+</div>
+
+<!-- ÉNIGMES -->
+<div id="page-enigme" style="display:none;text-align:center;padding:70px;">
+<h2 id="warning" style="color:#ff4d4d;"></h2>
+<h2 id="titre"></h2>
+<p id="enigme" style="font-size:22px;"></p>
+<p id="indice" style="opacity:0.8;font-style:italic;"></p>
+
+<input id="reponse" style="font-size:20px;padding:10px;">
+<br><br>
+<button onclick="verifier()" style="font-size:20px;padding:10px 30px;">Valider</button>
+<br><br>
+<button id="suivant" onclick="suivant()" style="display:none;font-size:20px;padding:10px 30px;">➡️ Suivant</button>
+</div>
+
+<!-- FIN -->
+<div id="page-fin" style="display:none;text-align:center;padding:80px;">
+<h1>🎓 Diplôme Officiel</h1>
+<p id="diplome" style="font-size:22px;"></p>
+<h2>🏆 Classement</h2>
+<ol id="classement"></ol>
+</div>
+
+<script>
+let pseudo="",temps=0,index=0,timer;
+const fonds=[
+"radial-gradient(circle,#0f2027,#203a43,#2c5364)",
+"radial-gradient(circle,#141e30,#243b55)",
+"radial-gradient(circle,#232526,#414345)",
+"radial-gradient(circle,#000428,#004e92)",
+"radial-gradient(circle,#1a2a6c,#b21f1f,#fdbb2d)"
+];
+
+const enigmes=[
+{w:"Échauffement…",q:"Toujours devant toi, jamais atteint ?",r:"avenir",i:"Temps"},
+{w:"Attention, ça commence.",q:"Plus j’ai de gardiens, moins je suis en sécurité.",r:"secret",i:"Confidentiel"},
+{w:"Niveau intermédiaire.",q:"Je parle sans bouche.",r:"echo",i:"Montagne"},
+{w:"Concentration requise.",q:"Je me brise quand on me dit.",r:"silence",i:"🤫"},
+{w:"Difficulté ↑",q:"Monte sans jamais descendre.",r:"age",i:"Vie"},
+{w:"Attention.",q:"Je n’ai pas de vie mais je peux mourir.",r:"batterie",i:"Énergie"},
+{w:"Réflexion.",q:"Je commence la nuit et finis le matin.",r:"n",i:"Lettre"},
+{w:"Milieu du jeu.",q:"Plus tu prends, plus tu laisses.",r:"pas",i:"Marcher"},
+{w:"Piège mental.",q:"À toi mais utilisé par tous.",r:"nom",i:"Identité"},
+{w:"Très dur.",q:"Je voyage sans bouger.",r:"timbre",i:"Lettre"},
+{w:"Stress.",q:"Je vole sans ailes.",r:"temps",i:"Toujours là"},
+{w:"Presque la fin.",q:"Léger mais impossible à garder.",r:"souffle",i:"Respiration"},
+{w:"Derniers efforts.",q:"Je disparais quand tu me vois.",r:"obscurite",i:"Lumière"},
+{w:"Attention ⚠️",q:"Toujours devant toi, invisible.",r:"futur",i:"Temps"},
+{w:"🔥 ÉNIGME FINALE 🔥",q:"01100010 01101001 01100101 01101110 00100000 01101010 01101111 01110101 11101001",r:"bien joue",i:"Binaire"}
+];
+
+function validerPseudo(){
+pseudo=document.getElementById("pseudo").value;
+if(!pseudo) return alert("Pseudo requis");
+document.getElementById("pseudo-affiche").innerText=pseudo;
+document.getElementById("page-pseudo").style.display="none";
+document.getElementById("page-presentation").style.display="block";
+}
+
+function commencerJeu(){
+document.getElementById("page-presentation").style.display="none";
+document.getElementById("page-enigme").style.display="block";
+timer=setInterval(()=>{temps++;document.getElementById("timer").innerText="⏱️ "+temps+"s"},1000);
+charger();
+}
+
+function charger(){
+document.getElementById("body").style.background=fonds[index%fonds.length];
+let e=enigmes[index];
+document.getElementById("warning").innerText=e.w;
+document.getElementById("titre").innerText="Énigme "+(index+1);
+document.getElementById("enigme").innerText=e.q;
+document.getElementById("indice").innerText="Indice : "+e.i;
+document.getElementById("reponse").value="";
+document.getElementById("suivant").style.display="none";
+}
+
+function verifier(){
+let r=document.getElementById("reponse").value.toLowerCase().trim();
+if(r===enigmes[index].r){
+document.getElementById("suivant").style.display="inline-block";
+}else alert("❌ Mauvaise réponse");
+}
+
+function suivant(){
+index++;
+if(index<enigmes.length) charger();
+else fin();
+}
+
+function fin(){
+clearInterval(timer);
+document.getElementById("page-enigme").style.display="none";
+document.getElementById("page-fin").style.display="block";
+
+let scores=JSON.parse(localStorage.getItem("scores")||"[]");
+scores.push({pseudo,temps});
+scores.sort((a,b)=>a.temps-b.temps);
+localStorage.setItem("scores",JSON.stringify(scores));
+
+document.getElementById("diplome").innerText=
+"Bravo "+pseudo+" 🎉\nTu as terminé le jeu en "+temps+" secondes.";
+
+let list=document.getElementById("classement");
+scores.slice(0,5).forEach(s=>{
+let li=document.createElement("li");
+li.innerText=s.pseudo+" - "+s.temps+"s";
+list.appendChild(li);
+});
+}
+</script>
+</body>
+</html>
+
+
+
+
+
